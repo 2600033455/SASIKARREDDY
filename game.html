@@ -1,1018 +1,945 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sasikar Bike Racing</title>
+<title>ULTIMATE DRIVE 3D</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
+    margin: 0;
+    overflow: hidden;
+    background: #111;
     font-family: Arial, sans-serif;
-    background: #080b12;
-    color: white;
-    text-align: center;
 }
 
-.page {
-    display: none;
-    min-height: 100vh;
-    padding: 25px 15px;
-}
+canvas { display: block; }
 
-.active {
+#home {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
     display: flex;
-    flex-direction: column;
-    justify-content: center;
     align-items: center;
-}
-
-.box {
-    background: #151c2b;
-    padding: 30px;
-    border-radius: 18px;
-    width: 100%;
-    max-width: 420px;
-    box-shadow: 0 0 25px #00d9ff55;
-}
-
-h1 {
-    color: cyan;
-    margin-bottom: 20px;
-}
-
-h2 {
-    margin-bottom: 15px;
-}
-
-input, select {
-    width: 100%;
-    padding: 13px;
-    margin: 9px 0;
-    border: 1px solid #444;
-    border-radius: 8px;
-    background: #080b12;
+    justify-content: center;
+    flex-direction: column;
     color: white;
-    font-size: 16px;
+    background: linear-gradient(120deg,#06111e,#101c2b,#102b3d);
 }
 
-button {
-    padding: 13px 20px;
-    margin: 8px;
-    border: none;
-    border-radius: 8px;
-    background: cyan;
-    color: #061018;
-    font-weight: bold;
+#home h1 {
+    font-size: 55px;
+    color: #00eaff;
+    text-shadow: 0 0 25px #00bfff;
+}
+
+#home p { color: #ddd; }
+
+.cars {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.carChoice {
+    width: 140px;
+    padding: 18px 10px;
+    border: 2px solid #7994a9;
+    border-radius: 13px;
+    background: #172b3d;
+    text-align: center;
     cursor: pointer;
-    font-size: 15px;
 }
 
-button:hover {
-    background: white;
+.carChoice:hover,
+.carChoice.active {
+    border-color: #00eaff;
+    box-shadow: 0 0 25px #00bfff;
+}
+
+.swatch {
+    width: 75px;
+    height: 35px;
+    margin: auto auto 10px;
+    border-radius: 12px;
+}
+
+#start {
+    margin-top: 30px;
+    padding: 16px 50px;
+    border: none;
+    border-radius: 30px;
+    font-size: 19px;
+    font-weight: bold;
+    background: linear-gradient(90deg,#00cfff,#5cffbd);
+    cursor: pointer;
 }
 
 .developer {
-    margin-top: 25px;
-    font-size: 13px;
+    position: absolute;
+    bottom: 20px;
+    font-size: 16px;
     color: white;
-    letter-spacing: 1px;
-    line-height: 2;
+    letter-spacing: 2px;
 }
 
 .developer span {
-    display: block;
-    color: cyan;
-    font-size: 17px;
+    color: #00eaff;
     font-weight: bold;
-    text-shadow: 0 0 12px cyan;
-}
-
-#gamePage {
-    padding: 0;
-    min-height: 100vh;
-    position: relative;
-    overflow: hidden;
-}
-
-#game {
-    width: 100%;
-    height: 100vh;
-    display: block;
+    text-shadow: 0 0 15px #00eaff;
 }
 
 #hud {
-    position: absolute;
-    top: 12px;
-    left: 10px;
-    right: 10px;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    pointer-events: none;
-    z-index: 5;
-    font-weight: bold;
-    text-shadow: 0 2px 5px black;
-}
-
-#hud div {
-    background: #0009;
-    padding: 10px;
-    border-radius: 8px;
-}
-
-#gameOver {
     display: none;
-    position: absolute;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    padding: 15px 20px;
+    color: white;
+    background: #071522dd;
+    border: 1px solid #00cfff;
+    border-radius: 12px;
+    line-height: 1.8;
+    min-width: 220px;
+}
+
+#hud b {
+    color: #00eaff;
+    font-size: 21px;
+}
+
+#zone {
+    display: none;
+    position: fixed;
+    right: 15px;
+    top: 15px;
+    padding: 15px 20px;
+    color: white;
+    background: #071522dd;
+    border: 1px solid #00cfff;
+    border-radius: 12px;
+}
+
+#help {
+    display: none;
+    position: fixed;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    color: white;
+    background: #071522dd;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+#homeBtn {
+    display: none;
+    position: fixed;
+    right: 15px;
+    top: 75px;
+    padding: 10px 20px;
+    cursor: pointer;
+}
+
+#message {
+    position: fixed;
+    top: 22%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    font-size: 25px;
+}
+
+#result {
+    display: none;
+    position: fixed;
     inset: 0;
-    background: #000b;
-    z-index: 10;
-    justify-content: center;
+    z-index: 20;
+    background: #000e;
+    color: white;
     align-items: center;
+    justify-content: center;
     flex-direction: column;
+    text-align: center;
 }
 
-#gameOver h1 {
-    color: red;
-    font-size: 40px;
+#result h1 {
+    font-size: 48px;
+    color: #00eaff;
+    text-shadow: 0 0 20px #00bfff;
 }
 
-#controls {
-    position: absolute;
-    bottom: 20px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-around;
-    z-index: 6;
+#result button {
+    padding: 15px 40px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(90deg,#00d9ff,#00ff99);
+    font-size: 18px;
+    cursor: pointer;
 }
 
-#controls button {
-    width: 65px;
-    height: 55px;
-    font-size: 22px;
-    background: #ffffffbb;
-}
-
-#nitroButton {
-    background: orange !important;
-}
-
-.small {
-    font-size: 13px;
-    color: #bbb;
-    margin-top: 10px;
+@media(max-width:600px) {
+    #home h1 { font-size: 32px; }
+    .carChoice { width: 105px; }
+    #help { font-size: 11px; }
 }
 </style>
 </head>
 
 <body>
 
-<!-- LOGIN PAGE -->
+<div id="home">
 
-<section id="loginPage" class="page active">
+    <h1>ULTIMATE DRIVE 3D</h1>
+    <p>Choose your dream car and explore the world</p>
 
-<div class="box">
+    <div class="cars">
 
-<h1>🏍 SASIKAR RACING</h1>
-<h2>Player Login</h2>
+        <div class="carChoice active" data-color="#d71920">
+            <div class="swatch" style="background:#d71920"></div>
+            Red Sport
+        </div>
 
-<input id="playerName" type="text" placeholder="Enter your full name">
+        <div class="carChoice" data-color="#087fca">
+            <div class="swatch" style="background:#087fca"></div>
+            Blue GT
+        </div>
 
-<input id="username" type="text" placeholder="Create username">
+        <div class="carChoice" data-color="#e8b923">
+            <div class="swatch" style="background:#e8b923"></div>
+            Yellow Coupe
+        </div>
 
-<input id="phone" type="tel" placeholder="Phone number with country code">
+        <div class="carChoice" data-color="#e8edf2">
+            <div class="swatch" style="background:#e8edf2"></div>
+            White Luxury
+        </div>
 
-<div id="recaptcha-container"></div>
+        <div class="carChoice" data-color="#7025a8">
+            <div class="swatch" style="background:#7025a8"></div>
+            Purple Racer
+        </div>
 
-<button onclick="sendOTP()">SEND OTP</button>
+    </div>
 
-<p id="loginMessage"></p>
+    <button id="start">START DRIVING</button>
 
-<p class="developer">
-    THIS GAME IS DEVELOPED BY
-    <span>TALLAPAKA SASIKARREDDY</span>
-</p>
-
-</div>
-</section>
-
-
-<!-- OTP PAGE -->
-
-<section id="otpPage" class="page">
-
-<div class="box">
-
-<h1>OTP Verification</h1>
-
-<p>Enter the SMS OTP sent to your phone.</p>
-
-<input id="otp" type="text" placeholder="Enter OTP">
-
-<button onclick="verifyOTP()">VERIFY OTP</button>
-
-<p id="otpMessage"></p>
+    <p class="developer">
+        🎮 THIS GAME IS DESIGNED BY
+        <span>MAHESH BABU</span> ⭐
+    </p>
 
 </div>
-</section>
-
-
-<!-- HOME PAGE -->
-
-<section id="homePage" class="page">
-
-<div class="box">
-
-<h1>🏁 SASIKAR RACING</h1>
-
-<h2 id="welcome"></h2>
-
-<label>Select Bike Colour</label>
-
-<select id="bikeColor">
-    <option value="red">Red</option>
-    <option value="blue">Blue</option>
-    <option value="green">Green</option>
-    <option value="yellow">Yellow</option>
-    <option value="black">Black</option>
-    <option value="white">White</option>
-</select>
-
-<label>Select Climate</label>
-
-<select id="climate">
-    <option value="day">Sunny Day ☀️</option>
-    <option value="night">Night 🌙</option>
-    <option value="rain">Rainy 🌧️</option>
-</select>
-
-<h2>🏆 Best Score: <span id="bestScore">0</span></h2>
-<h2>🪙 Coins: <span id="totalCoins">0</span></h2>
-
-<button onclick="startGame()">START RACE</button>
-
-</div>
-</section>
-
-
-<!-- GAME PAGE -->
-
-<section id="gamePage" class="page">
-
-<canvas id="game"></canvas>
 
 <div id="hud">
-    <div>🏁 Score: <span id="score">0</span></div>
-    <div>🪙 Coins: <span id="coins">0</span></div>
-    <div>⚡ Speed: <span id="speed">0</span></div>
-    <div>🏆 Best: <span id="highScore">0</span></div>
+    SPEED: <b id="speed">0</b> KM/H<br>
+    DISTANCE: <b id="distance">0.0</b> KM<br>
+    DESTINATION: <b>50 KM</b><br>
+    TIME LEFT: <b id="timer">900</b> SEC<br>
+    COINS: <b id="coins">0</b>
 </div>
 
-<div id="controls">
-    <button id="leftButton">⬅</button>
-    <button id="nitroButton">⚡</button>
-    <button id="rightButton">➡</button>
+<div id="zone">CITY DISTRICT</div>
+
+<div id="help">
+    W / ↑ ACCELERATE |
+    S / ↓ BRAKE |
+    A / ← LEFT |
+    D / → RIGHT
 </div>
 
-<div id="gameOver">
+<button id="homeBtn">HOME</button>
+<div id="message"></div>
 
-    <h1>GAME OVER</h1>
-
-    <h2>Score: <span id="finalScore">0</span></h2>
-
-    <h2>Coins: <span id="finalCoins">0</span></h2>
-
-    <button onclick="restartGame()">RESTART</button>
-
-    <button onclick="goHome()">HOME</button>
-
+<div id="result">
+    <h1 id="resultTitle">GAME OVER</h1>
+    <p id="resultText"></p>
+    <button onclick="location.reload()">PLAY AGAIN</button>
 </div>
-
-</section>
-
 
 <script type="module">
+import * as THREE from 'three';
 
-// FIREBASE IMPORTS
+/* SCENE */
 
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fc9df);
+scene.fog = new THREE.Fog(0x9fc9df,85,360);
 
-import {
-    getAuth,
-    RecaptchaVerifier,
-    signInWithPhoneNumber
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const camera = new THREE.PerspectiveCamera(
+    65,innerWidth/innerHeight,0.1,1500
+);
+camera.position.set(0,6.4,13.5);
 
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
 
+/* LIGHTING */
 
-// ADD YOUR FIREBASE CONFIGURATION HERE
+scene.add(new THREE.HemisphereLight(0xd8efff,0x59634a,2));
 
-const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT.appspot.com",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_APP_ID"
-};
+const sun = new THREE.DirectionalLight(0xfff1d8,3);
+sun.position.set(-35,65,25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+/* MATERIALS */
 
-let confirmationResult;
+const mat = (color,roughness=0.8,metalness=0) =>
+    new THREE.MeshStandardMaterial({color,roughness,metalness});
 
+const asphalt = mat(0x34383b);
+const concrete = mat(0x777b78);
+const white = mat(0xf3f1e7);
+const grass = mat(0x47734a);
+const trunkMat = mat(0x60402c);
 
-// PAGE NAVIGATION
+/* GROUND */
 
-function showPage(id) {
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(1600,1600),grass
+);
+ground.rotation.x = -Math.PI/2;
+ground.position.set(0,-0.13,-400);
+scene.add(ground);
 
-    document.querySelectorAll(".page").forEach(page => {
-        page.classList.remove("active");
-    });
+/* THREE ROADS */
 
-    document.getElementById(id).classList.add("active");
-}
+const roadCenters = [-20,0,20];
+const laneMarks = [];
 
-let player = {};
+roadCenters.forEach(x => {
+    const road = new THREE.Mesh(
+        new THREE.PlaneGeometry(15,1200),asphalt
+    );
+    road.rotation.x = -Math.PI/2;
+    road.position.set(x,0,-400);
+    scene.add(road);
 
-
-// SEND OTP
-
-window.sendOTP = async function() {
-
-    const name = document.getElementById("playerName").value.trim();
-    const username = document.getElementById("username").value.trim();
-    const phone = document.getElementById("phone").value.trim();
-
-    if (!name || !username || !phone) {
-        alert("Please fill all details");
-        return;
+    for(let side of [-7.5,7.5]) {
+        const border = new THREE.Mesh(
+            new THREE.BoxGeometry(0.18,0.04,1200),white
+        );
+        border.position.set(x+side,0.04,-400);
+        scene.add(border);
     }
 
-    if (!phone.startsWith("+")) {
-        alert("Enter phone number with country code, e.g. +91XXXXXXXXXX");
-        return;
-    }
-
-    player = { name, username, phone };
-
-    try {
-
-        window.recaptchaVerifier = new RecaptchaVerifier(
-            auth,
-            "recaptcha-container",
-            { size: "invisible" }
-        );
-
-        await window.recaptchaVerifier.render();
-
-        confirmationResult = await signInWithPhoneNumber(
-            auth,
-            phone,
-            window.recaptchaVerifier
-        );
-
-        document.getElementById("loginMessage").innerText =
-            "OTP sent successfully!";
-
-        showPage("otpPage");
-
-    } catch(error) {
-
-        document.getElementById("loginMessage").innerText =
-            error.message;
-
-        if (window.recaptchaVerifier) {
-            window.recaptchaVerifier.clear();
-            window.recaptchaVerifier = null;
+    for(let i=0;i<100;i++) {
+        for(let offset of [-2.5,2.5]) {
+            const mark = new THREE.Mesh(
+                new THREE.BoxGeometry(0.13,0.025,5.5),white
+            );
+            mark.position.set(x+offset,0.04,20-i*12);
+            scene.add(mark);
+            laneMarks.push(mark);
         }
     }
-};
+});
 
+/* WORLD ARRAYS */
 
-// VERIFY OTP
+const buildings = [];
+const trees = [];
+const mountains = [];
+const waterfalls = [];
+const traffic = [];
+const moving = [];
 
-window.verifyOTP = async function() {
+/* STREETLIGHTS */
 
-    const otp = document.getElementById("otp").value.trim();
-
-    if (!otp) {
-        alert("Enter OTP");
-        return;
-    }
-
-    try {
-
-        await confirmationResult.confirm(otp);
-
-        localStorage.setItem("playerName", player.name);
-        localStorage.setItem("username", player.username);
-
-        document.getElementById("welcome").innerText =
-            "Welcome " + player.username;
-
-        showPage("homePage");
-
-        updateHomeStats();
-
-    } catch(error) {
-
-        document.getElementById("otpMessage").innerText =
-            "Invalid OTP. Please try again.";
-
-    }
-};
-
-
-// GAME VARIABLES
-
-let scene, camera, renderer;
-let bike, road;
-let obstacles = [];
-let coinObjects = [];
-let roadLines = [];
-
-let score = 0;
-let coins = 0;
-let speed = 0.5;
-let nitro = false;
-let gameRunning = false;
-
-let playerX = 0;
-let lastObstacle = 0;
-let lastCoin = 0;
-
-let bikeColor = "red";
-let climate = "day";
-
-let highScore = Number(localStorage.getItem("highScore") || 0);
-let totalCoins = Number(localStorage.getItem("totalCoins") || 0);
-
-const lanePositions = [-3, 0, 3];
-
-
-// UPDATE HOME STATS
-
-function updateHomeStats() {
-
-    document.getElementById("bestScore").innerText = highScore;
-    document.getElementById("totalCoins").innerText = totalCoins;
-
-}
-
-
-// CREATE BIKE
-
-function createBike() {
-
+function lamp(x,z) {
     const group = new THREE.Group();
 
-    const color = new THREE.Color(bikeColor);
+    const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09,0.14,6,8),
+        mat(0x343b40)
+    );
+    pole.position.y=3;
+    group.add(pole);
+
+    const arm = new THREE.Mesh(
+        new THREE.BoxGeometry(1.7,0.12,0.15),
+        mat(0x343b40)
+    );
+    arm.position.set(x<0?0.7:-0.7,5.8,0);
+    group.add(arm);
+
+    const bulb = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5,0.12,0.35),
+        new THREE.MeshBasicMaterial({color:0xfff0bd})
+    );
+    bulb.position.set(x<0?1.45:-1.45,5.7,0);
+    group.add(bulb);
+
+    group.position.set(x,0,z);
+    scene.add(group);
+    moving.push(group);
+}
+
+for(let i=0;i<35;i++) {
+    lamp(-30,-i*34-15);
+    lamp(30,-i*34-15);
+}
+
+/* CAR MODEL */
+
+function makeCar(color=0xd71920,scale=1) {
+    const group = new THREE.Group();
+
+    const paint = mat(color,0.28,0.65);
+    const rubber = mat(0x101214);
+    const rim = mat(0xaeb9c2,0.28,0.8);
 
     const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.7, 0.5, 1.5),
-        new THREE.MeshStandardMaterial({ color })
+        new THREE.BoxGeometry(2.05,0.72,4.15),paint
     );
-
-    body.position.y = 0.8;
+    body.position.y=0.78;
+    body.castShadow=true;
     group.add(body);
 
-    const seat = new THREE.Mesh(
-        new THREE.BoxGeometry(0.55, 0.2, 0.6),
-        new THREE.MeshStandardMaterial({ color: 0x111111 })
+    const hood = new THREE.Mesh(
+        new THREE.BoxGeometry(1.95,0.23,1.05),paint
     );
+    hood.position.set(0,1.1,-1.42);
+    group.add(hood);
 
-    seat.position.set(0, 1.15, 0.1);
-    group.add(seat);
+    const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(1.58,0.83,1.9),
+        new THREE.MeshPhysicalMaterial({
+            color:0x142d3e,
+            roughness:0.18,
+            metalness:0.35,
+            transparent:true,
+            opacity:0.9
+        })
+    );
+    cabin.position.set(0,1.48,0.05);
+    group.add(cabin);
 
-    const wheelMaterial = new THREE.MeshStandardMaterial({
-        color: 0x111111
-    });
+    const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(1.55,0.13,1.48),paint
+    );
+    roof.position.set(0,1.92,0.08);
+    group.add(roof);
 
-    function addWheel(z) {
+    const bumper = new THREE.Mesh(
+        new THREE.BoxGeometry(2.08,0.24,0.18),mat(0x17191b)
+    );
+    bumper.position.set(0,0.48,-2.12);
+    group.add(bumper);
 
-        const wheel = new THREE.Mesh(
-            new THREE.TorusGeometry(0.4, 0.12, 8, 20),
-            wheelMaterial
-        );
+    for(let x of [-0.76,0.76]) {
+        for(let z of [-1.35,1.35]) {
+            const tire = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.43,0.43,0.3,24),
+                rubber
+            );
+            tire.rotation.z=Math.PI/2;
+            tire.position.set(x,0.48,z);
+            group.add(tire);
 
-        wheel.rotation.y = Math.PI / 2;
-        wheel.position.set(0, 0.4, z);
-        group.add(wheel);
+            const hub = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.22,0.22,0.315,20),
+                rim
+            );
+            hub.rotation.z=Math.PI/2;
+            hub.position.copy(tire.position);
+            group.add(hub);
+        }
     }
 
-    addWheel(-0.6);
-    addWheel(0.6);
+    for(let x of [-0.7,0.7]) {
+        const head = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42,0.17,0.08),
+            new THREE.MeshBasicMaterial({color:0xfff4d5})
+        );
+        head.position.set(x,0.91,-2.11);
+        group.add(head);
 
-    const handle = new THREE.Mesh(
-        new THREE.BoxGeometry(1.1, 0.08, 0.08),
-        new THREE.MeshStandardMaterial({ color: 0xcccccc })
-    );
+        const tail = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42,0.19,0.08),
+            new THREE.MeshBasicMaterial({color:0xff1b13})
+        );
+        tail.position.set(x,0.9,2.11);
+        group.add(tail);
+    }
 
-    handle.position.set(0, 1.2, -0.5);
-    group.add(handle);
-
+    group.scale.setScalar(scale);
     return group;
 }
 
+/* BUILDINGS */
 
-// CREATE ROAD
+const buildingColors = [
+    0xb9a58c,0xc6b69d,0x9eaaa9,0xb66f4e,
+    0x9cabbc,0xd2c3a9,0x8b9694,0xceb18b
+];
 
-function createRoad() {
+function makeBuilding(x,z) {
+    const height=12+Math.random()*32;
+    const width=5+Math.random()*3;
+    const depth=6+Math.random()*3;
+    const group=new THREE.Group();
 
-    const roadGeometry = new THREE.BoxGeometry(10, 0.2, 200);
+    const shell=new THREE.Mesh(
+        new THREE.BoxGeometry(width,height,depth),
+        mat(buildingColors[Math.floor(Math.random()*buildingColors.length)])
+    );
+    shell.position.y=height/2;
+    shell.castShadow=true;
+    group.add(shell);
 
-    const roadMaterial = new THREE.MeshStandardMaterial({
-        color: 0x333333
-    });
+    const windowMat=mat(0x9ac9d9,0.22,0.3);
 
-    road = new THREE.Mesh(roadGeometry, roadMaterial);
+    for(let y=2;y<height-1;y+=2.7) {
+        for(let xx=-width/2+0.9;xx<width/2-0.4;xx+=1.45) {
+            const windowMesh=new THREE.Mesh(
+                new THREE.BoxGeometry(0.85,1.35,0.045),
+                windowMat
+            );
+            windowMesh.position.set(xx,y,depth/2+0.025);
+            group.add(windowMesh);
+        }
+    }
 
-    road.position.y = -0.1;
-    road.position.z = -50;
-
-    scene.add(road);
-
-
-    // ROAD LINES
-
-    for (let z = -145; z < 50; z += 10) {
-
-        const line = new THREE.Mesh(
-            new THREE.BoxGeometry(0.12, 0.03, 4),
-            new THREE.MeshBasicMaterial({ color: 0xffffff })
+    if(Math.random()>0.5) {
+        const sign=new THREE.Mesh(
+            new THREE.BoxGeometry(width+0.1,1.1,0.18),
+            mat(0x177b72)
         );
-
-        line.position.set(0, 0.02, z);
-
-        scene.add(line);
-        roadLines.push(line);
+        sign.position.set(0,2.5,depth/2+0.13);
+        group.add(sign);
     }
 
-
-    // GRASS
-
-    const grass = new THREE.Mesh(
-        new THREE.BoxGeometry(200, 0.1, 200),
-        new THREE.MeshStandardMaterial({ color: 0x226622 })
-    );
-
-    grass.position.set(0, -0.25, -50);
-
-    scene.add(grass);
-}
-
-
-// CREATE TRAFFIC CAR
-
-function createCar(x, z) {
-
-    const group = new THREE.Group();
-
-    const body = new THREE.Mesh(
-        new THREE.BoxGeometry(1.5, 1, 2.5),
-        new THREE.MeshStandardMaterial({
-            color: Math.random() * 0xffffff
-        })
-    );
-
-    body.position.y = 0.7;
-    group.add(body);
-
-    const roof = new THREE.Mesh(
-        new THREE.BoxGeometry(1.2, 0.6, 1.2),
-        new THREE.MeshStandardMaterial({ color: 0x222222 })
-    );
-
-    roof.position.y = 1.4;
-    group.add(roof);
-
-    group.position.set(x, 0, z);
-
+    group.position.set(x,0,z);
     scene.add(group);
-
-    obstacles.push(group);
+    buildings.push(group);
 }
 
+/* TREES */
 
-// CREATE COIN
+function makeTree(x,z,scale=1) {
+    const group=new THREE.Group();
 
-function createCoin(x, z) {
-
-    const coin = new THREE.Mesh(
-        new THREE.TorusGeometry(0.35, 0.1, 8, 20),
-        new THREE.MeshStandardMaterial({
-            color: 0xffd700,
-            metalness: 0.8
-        })
+    const trunk=new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18,0.32,3.5,8),trunkMat
     );
+    trunk.position.y=1.75;
+    group.add(trunk);
 
-    coin.position.set(x, 1, z);
-
-    scene.add(coin);
-
-    coinObjects.push(coin);
-}
-
-
-// CLIMATE SETTINGS
-
-function setClimate() {
-
-    if (climate === "night") {
-
-        scene.background = new THREE.Color(0x050515);
-        scene.fog = new THREE.Fog(0x050515, 30, 120);
-
-    } else if (climate === "rain") {
-
-        scene.background = new THREE.Color(0x555d68);
-        scene.fog = new THREE.Fog(0x555d68, 30, 120);
-
-    } else {
-
-        scene.background = new THREE.Color(0x87ceeb);
-        scene.fog = new THREE.Fog(0x87ceeb, 40, 150);
-
+    for(let i=0;i<3;i++) {
+        const leaves=new THREE.Mesh(
+            new THREE.ConeGeometry(1.8-i*0.25,3.8,9),
+            mat(i===1?0x23643a:0x174f30)
+        );
+        leaves.position.y=3.7+i*1.55;
+        group.add(leaves);
     }
 
+    group.position.set(x,0,z);
+    group.scale.setScalar(scale);
+    scene.add(group);
+    trees.push(group);
 }
 
+/* MOUNTAINS */
 
-// START GAME
+function makeMountain(x,z) {
+    const group=new THREE.Group();
+    const height=42+Math.random()*28;
 
-window.startGame = function() {
+    const rock=new THREE.Mesh(
+        new THREE.ConeGeometry(22+Math.random()*10,height,6),
+        mat(0x536b5d)
+    );
+    rock.position.y=height/2;
+    group.add(rock);
 
-    bikeColor = document.getElementById("bikeColor").value;
-    climate = document.getElementById("climate").value;
+    const snow=new THREE.Mesh(
+        new THREE.ConeGeometry(8,height*0.32,6),
+        mat(0xdce7e4)
+    );
+    snow.position.y=height*0.82;
+    group.add(snow);
 
-    score = 0;
-    coins = 0;
-    speed = 0.5;
-    playerX = 0;
+    group.position.set(x,0,z);
+    scene.add(group);
+    mountains.push(group);
+}
 
-    obstacles = [];
-    coinObjects = [];
-    roadLines = [];
+/* WATERFALLS */
 
-    showPage("gamePage");
+function makeWaterfall(x,z) {
+    const group=new THREE.Group();
 
-    document.getElementById("gameOver").style.display = "none";
+    const cliff=new THREE.Mesh(
+        new THREE.BoxGeometry(10,24,5),mat(0x52645a)
+    );
+    cliff.position.y=12;
+    group.add(cliff);
 
-    initGame();
+    const water=new THREE.Mesh(
+        new THREE.PlaneGeometry(3.3,18),
+        new THREE.MeshBasicMaterial({
+            color:0x42d9ff,
+            transparent:true,
+            opacity:0.82,
+            side:THREE.DoubleSide
+        })
+    );
+    water.position.set(0,11,2.56);
+    group.add(water);
 
+    group.position.set(x,0,z);
+    scene.add(group);
+    waterfalls.push(group);
+}
+
+/* CREATE WORLD */
+
+for(let i=0;i<35;i++) {
+    makeBuilding(-37,-i*23-20);
+    makeBuilding(37,-i*23-20);
+    makeTree(-33,-i*20-12,1);
+    makeTree(33,-i*20-25,1);
+}
+
+for(let i=0;i<18;i++) {
+    makeMountain(-60,-i*55-100);
+    makeMountain(60,-i*55-100);
+}
+
+makeWaterfall(-40,-300);
+makeWaterfall(40,-520);
+makeWaterfall(-40,-800);
+makeWaterfall(40,-1100);
+
+/* TRAFFIC */
+
+function spawnTraffic() {
+    const lanes=[-24,-20,-16,-4,0,4,16,20,24];
+
+    const lane=lanes[Math.floor(Math.random()*lanes.length)];
+
+    const colors=[
+        0x202a35,0xeeeeea,0xc92326,0x176f9f,
+        0xb9a52b,0x5c267f,0x278047
+    ];
+
+    const car=makeCar(
+        colors[Math.floor(Math.random()*colors.length)],0.88
+    );
+
+    car.position.set(lane,0,-210-Math.random()*90);
+    scene.add(car);
+    traffic.push(car);
+}
+
+/* GAME SETTINGS */
+
+let selected=0xd71920;
+let player=null;
+let carX=0;
+let speed=0;
+let distance=0;
+let coins=0;
+let playing=false;
+let gameEnded=false;
+let timeLeft=900;
+let spawnTimer=0;
+let collisionCooldown=0;
+
+const DESTINATION=50;
+const keys={};
+
+document.addEventListener('keydown',e=>{
+    keys[e.key.toLowerCase()]=true;
+});
+
+document.addEventListener('keyup',e=>{
+    keys[e.key.toLowerCase()]=false;
+});
+
+/* CAR SELECTION */
+
+document.querySelectorAll('.carChoice').forEach(el=>{
+    el.onclick=()=>{
+        document.querySelectorAll('.carChoice').forEach(x=>{
+            x.classList.remove('active');
+        });
+        el.classList.add('active');
+        selected=new THREE.Color(el.dataset.color).getHex();
+    };
+});
+
+/* START GAME */
+
+document.getElementById('start').onclick=()=>{
+    document.getElementById('home').style.display='none';
+    document.getElementById('hud').style.display='block';
+    document.getElementById('zone').style.display='block';
+    document.getElementById('help').style.display='block';
+    document.getElementById('homeBtn').style.display='block';
+
+    player=makeCar(selected);
+    player.position.set(0,0,7);
+    scene.add(player);
+    playing=true;
 };
 
+/* HOME BUTTON */
 
-// INITIALIZE 3D GAME
+document.getElementById('homeBtn').onclick=()=>{
+    location.reload();
+};
 
-function initGame() {
+/* FINISH GAME */
 
-    const canvas = document.getElementById("game");
+function finishGame(won) {
+    if(gameEnded)return;
 
-    scene = new THREE.Scene();
+    gameEnded=true;
+    playing=false;
+    speed=0;
 
-    camera = new THREE.PerspectiveCamera(
-        65,
-        window.innerWidth / window.innerHeight,
-        0.1,
-        500
-    );
+    document.getElementById('result').style.display='flex';
 
-    camera.position.set(0, 6, 10);
-    camera.lookAt(0, 1, -10);
+    if(won) {
+        document.getElementById('resultTitle').textContent=
+            '🏆 DESTINATION REACHED!';
 
-    renderer = new THREE.WebGLRenderer({
-        canvas,
-        antialias: true
-    });
+        document.getElementById('resultText').textContent=
+            'Congratulations! You completed the 50 KM journey! Coins: '+coins;
+    } else {
+        document.getElementById('resultTitle').textContent=
+            '⏰ TIME OVER!';
 
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
-
-    const light = new THREE.DirectionalLight(0xffffff, 2);
-    light.position.set(5, 10, 5);
-    scene.add(light);
-
-    setClimate();
-
-    createRoad();
-
-    bike = createBike();
-
-    bike.position.set(0, 0, 3);
-
-    scene.add(bike);
-
-    gameRunning = true;
-
-    lastObstacle = 0;
-    lastCoin = 0;
-
-    animate();
+        document.getElementById('resultText').textContent=
+            'You could not reach the destination! Distance: '+distance.toFixed(2)+' KM';
+    }
 }
 
+/* ENVIRONMENT PROGRESSION */
 
-// GAME LOOP
+function zoneUpdate() {
+    const zone=document.getElementById('zone');
+
+    if(distance<20) {
+        zone.textContent='🏙️ CITY DISTRICT';
+        scene.background.set(0x9fc9df);
+        scene.fog.color.set(0x9fc9df);
+
+        buildings.forEach(x=>x.visible=true);
+        trees.forEach(x=>x.visible=false);
+        mountains.forEach(x=>x.visible=false);
+        waterfalls.forEach(x=>x.visible=false);
+    }
+    else if(distance<40) {
+        zone.textContent='🌲 GREEN FOREST';
+        scene.background.set(0x9bbfae);
+        scene.fog.color.set(0x9bbfae);
+
+        buildings.forEach(x=>x.visible=false);
+        trees.forEach(x=>x.visible=true);
+        mountains.forEach(x=>x.visible=false);
+        waterfalls.forEach(x=>x.visible=false);
+    }
+    else {
+        zone.textContent='🏔️ MOUNTAIN HIGHWAY';
+        scene.background.set(0xa8c8dc);
+        scene.fog.color.set(0xa8c8dc);
+
+        buildings.forEach(x=>x.visible=false);
+        trees.forEach(x=>x.visible=true);
+        mountains.forEach(x=>x.visible=true);
+        waterfalls.forEach(x=>x.visible=true);
+    }
+}
+
+/* ANIMATION LOOP */
+
+const clock=new THREE.Clock();
 
 function animate() {
-
-    if (!gameRunning) return;
-
     requestAnimationFrame(animate);
 
-    const now = performance.now();
+    const dt=Math.min(clock.getDelta(),0.04);
 
-    let currentSpeed = nitro ? speed * 2 : speed;
+    if(playing && player) {
 
-    // ROAD MOVEMENT
+        /* ACCELERATION */
 
-    roadLines.forEach(line => {
+        if(keys.w || keys.arrowup) speed+=48*dt;
+        else speed-=10*dt;
 
-        line.position.z += currentSpeed;
+        if(keys.s || keys.arrowdown) speed-=85*dt;
 
-        if (line.position.z > 10) {
-            line.position.z -= 200;
+        speed=THREE.MathUtils.clamp(speed,0,220);
+
+        /* STEERING */
+
+        if(keys.a || keys.arrowleft) carX-=12*dt;
+        if(keys.d || keys.arrowright) carX+=12*dt;
+
+        carX=THREE.MathUtils.clamp(carX,-27,27);
+
+        player.position.x=THREE.MathUtils.damp(
+            player.position.x,carX,7,dt
+        );
+
+        player.rotation.z=THREE.MathUtils.damp(
+            player.rotation.z,
+            (player.position.x-carX)*-0.08,
+            5,dt
+        );
+
+        /* DISTANCE */
+
+        const movement=speed*dt*0.19;
+        distance+=speed*dt/3600;
+
+        /* TIMER */
+
+        timeLeft-=dt;
+
+        if(timeLeft<=0) {
+            timeLeft=0;
+            finishGame(false);
         }
 
-    });
+        if(distance>=DESTINATION) finishGame(true);
 
+        document.getElementById('timer').textContent=
+            Math.ceil(timeLeft);
 
-    // TRAFFIC GENERATION
+        /* ROAD MARKINGS */
 
-    if (now - lastObstacle > 1300) {
+        laneMarks.forEach(mark=>{
+            mark.position.z+=movement*2.3;
+            if(mark.position.z>18) mark.position.z-=1200;
+        });
 
-        const lane = lanePositions[
-            Math.floor(Math.random() * lanePositions.length)
-        ];
+        /* STREETLIGHTS */
 
-        createCar(lane, -100);
+        moving.forEach(object=>{
+            object.position.z+=movement*2.3;
+            if(object.position.z>30) object.position.z-=1150;
+        });
 
-        lastObstacle = now;
+        /* BUILDINGS AND TREES */
 
+        [...buildings,...trees].forEach(object=>{
+            object.position.z+=movement*2.3;
+            if(object.position.z>35) object.position.z-=805;
+        });
+
+        /* MOUNTAINS AND WATERFALLS */
+
+        [...mountains,...waterfalls].forEach(object=>{
+            object.position.z+=movement*1.25;
+            if(object.position.z>60) object.position.z-=1050;
+        });
+
+        /* TRAFFIC SPAWNING */
+
+        spawnTimer+=dt;
+
+        if(spawnTimer>2.2 && traffic.length<13) {
+            spawnTraffic();
+            spawnTimer=0;
+        }
+
+        /* TRAFFIC MOVEMENT */
+
+        collisionCooldown=Math.max(0,collisionCooldown-dt);
+
+        for(let i=traffic.length-1;i>=0;i--) {
+            const car=traffic[i];
+
+            car.position.z+=movement*1.65;
+
+            if(car.position.z>18) {
+                scene.remove(car);
+                traffic.splice(i,1);
+                coins+=5;
+                continue;
+            }
+
+            if(
+                Math.abs(car.position.x-player.position.x)<1.8 &&
+                Math.abs(car.position.z-player.position.z)<2.8 &&
+                speed>15 &&
+                collisionCooldown===0
+            ) {
+                speed*=0.55;
+                collisionCooldown=1.2;
+
+                document.getElementById('message').textContent=
+                    '⚠️ TRAFFIC COLLISION!';
+
+                setTimeout(()=>{
+                    document.getElementById('message').textContent='';
+                },650);
+            }
+        }
+
+        /* CAMERA FOLLOW */
+
+        camera.position.x=THREE.MathUtils.damp(
+            camera.position.x,player.position.x*0.48,2.5,dt
+        );
+
+        camera.position.y=THREE.MathUtils.damp(
+            camera.position.y,6.3,2,dt
+        );
+
+        camera.lookAt(player.position.x*0.28,1.15,-12);
+
+        /* HUD */
+
+        document.getElementById('speed').textContent=Math.round(speed);
+        document.getElementById('distance').textContent=distance.toFixed(2);
+        document.getElementById('coins').textContent=coins;
+
+        zoneUpdate();
     }
 
-
-    // COIN GENERATION
-
-    if (now - lastCoin > 1800) {
-
-        const lane = lanePositions[
-            Math.floor(Math.random() * lanePositions.length)
-        ];
-
-        createCoin(lane, -100);
-
-        lastCoin = now;
-
-    }
-
-
-    // MOVE TRAFFIC
-
-    obstacles.forEach((car, index) => {
-
-        car.position.z += currentSpeed;
-
-        if (car.position.z > 12) {
-
-            scene.remove(car);
-            obstacles.splice(index, 1);
-
-            score += 10;
-
-        }
-
-        // COLLISION DETECTION
-
-        const distanceX = Math.abs(car.position.x - bike.position.x);
-        const distanceZ = Math.abs(car.position.z - bike.position.z);
-
-        if (distanceX < 1.3 && distanceZ < 1.7) {
-            endGame();
-        }
-
-    });
-
-
-    // MOVE COINS
-
-    coinObjects.forEach((coin, index) => {
-
-        coin.position.z += currentSpeed;
-
-        coin.rotation.y += 0.08;
-
-        if (coin.position.z > 12) {
-
-            scene.remove(coin);
-            coinObjects.splice(index, 1);
-
-        }
-
-        const dx = Math.abs(coin.position.x - bike.position.x);
-        const dz = Math.abs(coin.position.z - bike.position.z);
-
-        if (dx < 1 && dz < 1.5) {
-
-            coins++;
-
-            scene.remove(coin);
-            coinObjects.splice(index, 1);
-
-        }
-
-    });
-
-
-    // BIKE MOVEMENT
-
-    bike.position.x = THREE.MathUtils.lerp(
-        bike.position.x,
-        playerX,
-        0.2
-    );
-
-
-    // SCORE AND SPEED
-
-    score += 0.05;
-
-    speed = Math.min(1.5, speed + 0.0002);
-
-    document.getElementById("score").innerText =
-        Math.floor(score);
-
-    document.getElementById("coins").innerText =
-        coins;
-
-    document.getElementById("speed").innerText =
-        Math.floor(currentSpeed * 100);
-
-    document.getElementById("highScore").innerText =
-        highScore;
-
-    renderer.render(scene, camera);
-
+    renderer.render(scene,camera);
 }
 
+animate();
 
-// KEYBOARD CONTROLS
+/* RESIZE */
 
-document.addEventListener("keydown", function(event) {
-
-    if (!gameRunning) return;
-
-    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
-        playerX = Math.max(-3, playerX - 3);
-    }
-
-    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
-        playerX = Math.min(3, playerX + 3);
-    }
-
-    if (event.code === "Space") {
-        nitro = true;
-        event.preventDefault();
-    }
-
-});
-
-document.addEventListener("keyup", function(event) {
-
-    if (event.code === "Space") {
-        nitro = false;
-    }
-
-});
-
-
-// MOBILE CONTROLS
-
-function moveLeft() {
-    if (gameRunning) {
-        playerX = Math.max(-3, playerX - 3);
-    }
-}
-
-function moveRight() {
-    if (gameRunning) {
-        playerX = Math.min(3, playerX + 3);
-    }
-}
-
-const leftButton = document.getElementById("leftButton");
-const rightButton = document.getElementById("rightButton");
-const nitroButton = document.getElementById("nitroButton");
-
-leftButton.addEventListener("click", moveLeft);
-rightButton.addEventListener("click", moveRight);
-
-nitroButton.addEventListener("pointerdown", () => {
-    nitro = true;
-});
-
-nitroButton.addEventListener("pointerup", () => {
-    nitro = false;
-});
-
-nitroButton.addEventListener("pointerleave", () => {
-    nitro = false;
-});
-
-
-// GAME OVER
-
-function endGame() {
-
-    if (!gameRunning) return;
-
-    gameRunning = false;
-
-    const final = Math.floor(score);
-
-    if (final > highScore) {
-        highScore = final;
-        localStorage.setItem("highScore", highScore);
-    }
-
-    totalCoins += coins;
-
-    localStorage.setItem("totalCoins", totalCoins);
-
-    document.getElementById("finalScore").innerText = final;
-    document.getElementById("finalCoins").innerText = coins;
-
-    document.getElementById("gameOver").style.display = "flex";
-
-}
-
-
-// RESTART
-
-window.restartGame = function() {
-
-    if (renderer) {
-        renderer.dispose();
-    }
-
-    scene = null;
-
-    obstacles = [];
-    coinObjects = [];
-    roadLines = [];
-
-    startGame();
-
-};
-
-
-// HOME
-
-window.goHome = function() {
-
-    gameRunning = false;
-
-    if (renderer) {
-        renderer.dispose();
-    }
-
-    updateHomeStats();
-
-    showPage("homePage");
-
-};
-
-
-// WINDOW RESIZE
-
-window.addEventListener("resize", function() {
-
-    if (!camera || !renderer) return;
-
-    camera.aspect = window.innerWidth / window.innerHeight;
-
+window.addEventListener('resize',()=>{
+    camera.aspect=innerWidth/innerHeight;
     camera.updateProjectionMatrix();
-
-    renderer.setSize(window.innerWidth, window.innerHeight);
-
+    renderer.setSize(innerWidth,innerHeight);
 });
 
 </script>
 
 </body>
 </html>
+```
